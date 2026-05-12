@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Roles – SCIT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<script>
+    if (!localStorage.getItem("admin")) {
+        alert("Access denied!");
+        window.location.href = "index.html";
+    }
+</script>
+
+<div class="container admin-container">
+
+    <div class="title-box">
+        <img src="SCIT Logo.jpg" alt="SCIT Logo" class="logo">
+        <h2>Manage Positions / Roles</h2>
+    </div>
+
+    <h3>Add New Position</h3>
+
+    <div style="display:flex;gap:8px;align-items:center;">
+        <input
+            type="text"
+            id="newPosLabel"
+            class="admin-input"
+            placeholder="e.g. Internal Treasurer, External Auditor..."
+            style="margin:0;flex:1;"
+        >
+        <button onclick="addCustomPosition()" style="width:auto;padding:11px 18px;margin:0;">Add</button>
+    </div>
+
+    <hr>
+
+    <h3>Current Positions</h3>
+    <div id="customPositionList" style="margin-top:6px;"></div>
+
+    <hr>
+
+    <div class="btn-row">
+        <button class="btn-ghost" onclick="window.location.href='admin.html'">Back to Admin</button>
+        <button class="btn-ghost" onclick="logout()">Logout</button>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+    // On load, fetch and render positions
+    document.addEventListener("DOMContentLoaded", function () {
+        loadCustomPositionsPage();
+
+        // Allow pressing Enter to add a position
+        let input = document.getElementById("newPosLabel");
+        if (input) {
+            input.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") { e.preventDefault(); addCustomPosition(); }
+            });
+        }
+    });
+
+    // Loads and renders the position list on this page
+    function loadCustomPositionsPage() {
+        fetch("http://localhost:3000/customPositions")
+            .then(res => res.json())
+            .then(data => {
+                allCustomPositions = Array.isArray(data) ? data : [];
+                renderCustomPositionList();
+            })
+            .catch(() => {
+                document.getElementById("customPositionList").innerHTML =
+                    "<p style='color:var(--red);'>Could not connect to server. Make sure it is running.</p>";
+            });
+    }
+
+    // Override addCustomPosition to reload this page's list after adding
+    const _origAdd = addCustomPosition;
+    addCustomPosition = function () {
+        let label = document.getElementById("newPosLabel").value.trim();
+        if (!label) { alert("Please enter a position name."); return; }
+
+        fetch("http://localhost:3000/addCustomPosition", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ label })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Server returned " + res.status);
+            return res.json();
+        })
+        .then(data => {
+            if (data.error) { alert("Error: " + data.error); return; }
+            alert("Position \"" + label + "\" added successfully!");
+            document.getElementById("newPosLabel").value = "";
+            loadCustomPositionsPage();
+        })
+        .catch(err => {
+            alert("Failed to add position. Make sure the server is running.\n\nDetails: " + err.message);
+        });
+    };
+
+    // Override deleteCustomPosition to reload this page's list after deleting
+    const _origDelete = deleteCustomPosition;
+    deleteCustomPosition = function (id, value, label) {
+        if (!confirm('Delete position "' + label + '"?\n\nThis will also remove all candidates assigned to this position.')) return;
+
+        fetch("http://localhost:3000/deleteCustomPosition", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, value })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Server returned " + res.status);
+            return res.json();
+        })
+        .then(data => {
+            if (data.error) { alert("Error: " + data.error); return; }
+            loadCustomPositionsPage();
+        })
+        .catch(err => {
+            alert("Failed to delete position. Make sure the server is running.\n\nDetails: " + err.message);
+        });
+    };
+</script>
+
+</body>
+</html>

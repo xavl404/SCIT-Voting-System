@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vote – SCIT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container" style="width:540px;">
+    <div class="title-box" id="title-vote">
+        <img src="SCIT Logo.jpg" class="logo-vote" alt="SCIT Logo">
+        <h2>SCIT Official<br>Voting Ballot</h2>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="voteSearch" placeholder="Search by name, position, or partylist..." oninput="filterVoteCandidates()">
+    </div>
+
+    <form id="voteForm">
+
+        <!-- Position groups injected here by script.js -->
+        <div id="customPositionGroups"></div>
+
+        <button type="submit" style="margin-top:20px;">Submit Vote</button>
+
+    </form>
+
+    <br>
+    <button class="btn-ghost" onclick="logout()">Logout</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

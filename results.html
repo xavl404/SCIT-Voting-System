@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Results</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<script>
+if (!localStorage.getItem("admin")) {
+    alert("Access denied!");
+    window.location.href = "index.html";
+}
+</script>
+
+<div class="container results-container">
+
+    <div class="results-header">
+        <h1>📊 Voting Results</h1>
+        <p>Live tally of all positions</p>
+    </div>
+
+    <div id="results" class="results-box"></div>
+
+    <div class="results-buttons">
+        <button onclick="window.location.href='admin.html'">Back</button>
+        <button onclick="logout()">Logout</button>
+        <button onclick="resetVotes()">Reset Votes</button>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

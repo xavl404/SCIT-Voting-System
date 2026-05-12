@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel – SCIT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<script>
+if (!localStorage.getItem("admin")) {
+    alert("Access denied!");
+    window.location.href = "index.html";
+}
+</script>
+
+<div class="container admin-container">
+
+    <div class="title-box">
+        <img src="SCIT Logo.jpg" alt="SCIT Logo" class="logo">
+        <h2>Admin Panel</h2>
+    </div>
+
+    <h3>Add Candidate</h3>
+
+    <input type="text" id="candName" class="admin-input" placeholder="Candidate Full Name">
+    <input type="file" id="candPhoto" class="admin-input" accept="image/*">
+
+    <select id="candPosition" class="admin-select">
+        <option value="" disabled selected>Select a position...</option>
+    </select>
+
+    <select id="partylistType" class="admin-select" onchange="togglePartyInput()">
+        <option value="partylist">Part of a Partylist</option>
+        <option value="standalone">Standalone (Independent)</option>
+    </select>
+
+    <div id="partyNameWrap">
+        <input type="text" id="candParty" class="admin-input" placeholder="Partylist Name (e.g. Unity Party)">
+    </div>
+
+    <textarea id="candAdvocacy" class="admin-textarea" placeholder="Candidate's Advocacy / Platform..."></textarea>
+
+    <button onclick="addCandidate()">Add Candidate</button>
+
+    <hr>
+
+    <div class="btn-row">
+        <button class="btn-ghost" onclick="window.location.href='roles.html'">Manage Roles</button>
+        <button class="btn-ghost" onclick="window.location.href='results.html'">View Results</button>
+        <button class="btn-ghost" onclick="logout()">Logout</button>
+    </div>
+
+    <hr>
+
+    <h3>Candidate List</h3>
+
+    <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="adminSearch" placeholder="Search by name, position, or partylist..." oninput="filterAdminList()">
+    </div>
+
+    <div id="candidateList"></div>
+
+    <br>
+    <button class="btn-danger" onclick="deleteAllCandidates()">Delete All Candidates</button>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+function togglePartyInput() {
+    let type = document.getElementById("partylistType").value;
+    document.getElementById("partyNameWrap").style.display = type === "standalone" ? "none" : "block";
+}
+</script>
+</body>
+</html>
